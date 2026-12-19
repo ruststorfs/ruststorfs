@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Changelog — RustStorFS</title>
+    <meta
+      name="description"
+      content="Release history and verified engineering milestones for RustStorFS from v0.1 through v2.13.0: Multi-MDS Active-Active, Hardware RoCEv2 RDMA, Coupled MR-LRC, FUSE_URING, pNFS Flex Files, OpenTelemetry, and Enterprise Security."
+    />
+    <link rel="canonical" href="https://ruststorfs.com/changelog/" />
+    <meta property="og:site_name" content="RustStorFS" />
+    <meta property="og:url" content="https://ruststorfs.com/changelog/" />
+    <meta property="og:title" content="Changelog — RustStorFS Releases (v0.1 to v2.13.0)" />
+    <meta
+      property="og:description"
+      content="Track every major RustStorFS release: Multi-MDS Active-Active (1.41M TCP ops/s), OpenTelemetry Tracing, Dual-Network RoCEv2, Coupled MR-LRC, FUSE_URING, and Raw Block Allocator v2."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://ruststorfs.com/changelog/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ruststorfs.com/changelog/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "RustStorFS Changelog",
+        "url": "https://ruststorfs.com/changelog/",
+        "description": "Official release changelog for RustStorFS distributed file system through v2.13.0.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "RustStorFS",
+          "url": "https://ruststorfs.com/"
+        }
+      }
+    </script>
+    <link rel="icon" type="image/png" sizes="64x64" href="../favicon-64.png?v=1" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../blog/blog.css" />
+    <link rel="stylesheet" href="changelog.css" />
+    <script type="module" src="../app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-logo" href="../" aria-label="RustStorFS home">
+          <img class="logo-mark" src="../favicon-64.png?v=1" alt="" width="32" height="32" />
+          <span>ruststorfs</span>
+          <span class="version-pill">v2.13.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="../#architecture">Architecture</a></li>
+            <li><a href="../#benchmarks">Benchmarks</a></li>
+            <li><a href="../#cli">CLI</a></li>
+            <li><a href="../#ecosystem">K8s &amp; OpenStack</a></li>
+            <li><a href="../blog/">Blog</a></li>
+            <li><a href="./" aria-current="page">Changelog</a></li>
+            <li>
+              <a class="nav-cta" href="https://github.com/ruststorfs/ruststorfs" target="_blank" rel="noopener noreferrer">
+                GitHub Docs &rarr;
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="blog-hero">
+        <div class="container">
+          <div class="changelog-shell">
+            <p class="section-kicker">Release History &middot; v0.1 &rarr; v2.13.0</p>
+            <h1 class="article-title">Changelog &amp; Verified Milestones.</h1>
+            <p class="article-subtitle">
+              Every major release of RustStorFS across metadata scale-out, NVMe/RDMA data plane, unified multi-protocol
+              gateways, enterprise security, and observability&mdash;verified end-to-end on real disks and networks.
+            </p>
+
+            <div class="changelog-filters" role="group" aria-label="Filter releases by focus area">
+              <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All Releases</button>
+              <button class="filter-chip" type="button" data-filter="scale" aria-pressed="false">Metadata &amp; Scale</button>
+              <button class="filter-chip" type="button" data-filter="datapath" aria-pressed="false">Data Plane &amp; RDMA</button>
+              <button class="filter-chip" type="button" data-filter="protocols" aria-pressed="false">POSIX / S3 / NFS / SMB</button>
+              <button class="filter-chip" type="button" data-filter="security" aria-pressed="false">Security &amp; Ops</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="article-body">
+        <div class="container">
+          <div class="release-timeline" id="release-timeline">
+            <!-- v2.13.0 -->
+            <article class="release-entry" id="v2.13.0" data-tags="scale security">
+              <aside class="release-aside">
+                <div class="release-version-row">
+                  <a class="release-tag" href="#v2.13.0">v2.13.0</a>
+                  <span class="latest-badge">Latest</span>
+                </div>
+                <time class="release-date" datetime="2026-12-19">December 19, 2026</time>
+                <div class="release-tags">
+                  <span class="mini-tag cyan">Multi-MDS</span>
+                  <span class="mini-tag accent">OpenTelemetry</span>
+                  <span class="mini-tag emerald">OIDC / JWT</span>
+                </div>
+              </aside>
+
+              <div class="release-card featured">
+                <h2>Multi-MDS Active-Active, Full-Protocol OpenTelemetry Tracing &amp; OIDC/JWT RBAC</h2>
+                <p class="release-summary">
+                  Horizontal metadata scale-out across bare-metal nodes with full 3-node Raft Quorum durability,
+                  zero-overhead end-to-end distributed tracing, and standards-based Bearer JWT authentication.
+                </p>
+
+                <p class="release-group-title cyan">Metadata Scale &amp; Observability</p>
+                <ul class="release-list">
+                  <li>
+                    <strong>Multi-MDS Active-Active (Subvolume-Sharded Multi-Raft):</strong> Independent rotated-leader
+                    metadata shards with stateless O(1) rank routing, autonomous per-rank WAL/Raft auto-compaction
+                    (<strong>109&nbsp;MB &rarr; 208&nbsp;KB</strong>, -99.8%), parallel cluster-wide GC, 1-RTT follower
+                    snapshot catch-up, and single-command leader rebalancing. Verified on 3 bare-metal dual-socket Xeon
+                    servers at <strong>1.41M TCP stat/s (3.39&times;)</strong> and
+                    <strong>337k Raft-Quorum creates/s (2.48&times;)</strong> with single-socket NUMA locality (+94%).
+                  </li>
+                  <li>
+                    <strong>End-to-End OpenTelemetry Distributed Tracing:</strong> Standards-compliant W3C
+                    <code>traceparent</code> propagation and zero-overhead wire tracing across FUSE, NFSv4, SMB 3.1.1,
+                    S3, MGR, MDS, and DataNodes, paired with a native async batch OTLP/HTTP JSON v1 exporter, CLI
+                    controls, Web Console live telemetry panel, and Prometheus/Grafana dashboards.
+                  </li>
+                </ul>
+
+                <p class="release-group-title emerald">Security &amp; Supply Chain</p>
+                <ul class="release-list">
+                  <li>
+                    <strong>Enterprise OIDC / JWT Bearer Authentication (RFC 7519):</strong> Native HS256 JWT
+                    verification mapping identity claims directly to 5-role Enterprise RBAC with hot-reloadable cluster
+                    configuration and unified Web Console Bearer enforcement.
+                  </li>
+                  <li>
+                    <strong>Zero <code>cargo-deny</code> Security Exceptions:</strong> Replaced legacy serialization
+                    dependencies with a native bounded binary codec, achieving zero advisory exceptions across the
+                    entire workspace.
+                  </li>
+                </ul>
+
+                <div class="release-links">
+                  <a href="../blog/multi-mds-active-active-numa-pinning/">Read Multi-MDS Active-Active deep dive &rarr;</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- v2.12.0 -->
+            <article class="release-entry" id="v2.12.0" data-tags="security scale">
+              <aside class="release-aside">
+                <div class="release-version-row">
+                  <a class="release-tag" href="#v2.12.0">v2.12.0</a>
+                </div>
+                <time class="release-date" datetime="2026-12-18">December 18, 2026</time>
+                <div class="release-tags">
+                  <span class="mini-tag accent">Central Config</span>
+                  <span class="mini-tag emerald">Miri &amp; Fuzzing</span>
+                </div>
+              </aside>
+
+              <div class="release-card">
+                <h2>Centralized Hot-Reload Cluster Configuration, Miri Verification &amp; Fuzzing</h2>
+                <p class="release-summary">
+                  Eliminates per-node environment file drift with a Raft-backed cluster configuration store and elevates
+                  memory-safety assurance across wire and protocol parsers.
+                </p>
+
+                <ul class="release-list">
+                  <li>
+                    <strong>Centralized Cluster Configuration (250+ Parameters):</strong> Raft-persisted configuration
+                    with hierarchical scopes (<code>global</code>, service, instance), live hot-reload across all
+                    cluster daemons, Zero-Trust secret redaction, workload presets, and Non-Disruptive Rolling Upgrade
+                    restart coordination.
+                  </li>
+                  <li>
+                    <strong>Miri 0 UB &amp; Property-Based Parser Fuzzing:</strong> Verified zero Undefined Behavior
+                    under Miri on core protocol/common crates alongside 5 property-based fuzz suites covering Wire RPC,
+                    NFS XDR, SMB, S3 Select SQL, and WAL codecs.
+                  </li>
+                  <li>
+                    <strong>Rust 1.98.1 &amp; Automated Release Pipeline:</strong> Upgraded toolchain and core
+                    dependencies, automating Python SDK <code>abi3</code> wheels, Helm Chart packages, and multi-binary
+                    container builds.
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- v2.11.0 -->
+            <article class="release-entry" id="v2.11.0" data-tags="datapath security">
+              <aside class="release-aside">
+                <div class="release-version-row">
+                  <a class="release-tag" href="#v2.11.0">v2.11.0</a>
+                </div>
+                <time class="release-date" datetime="2026-12-18">December 18, 2026</time>
+                <div class="release-tags">
+                  <span class="mini-tag cyan">Web Console</span>
+                  <span class="mini-tag accent">Hot-Path Opt</span>
+                </div>
+              </aside>
+
+              <div class="release-card">
+                <h2>Web Management Console Full CLI Parity &amp; End-to-End Hot-Path Optimizations</h2>
+                <p class="release-summary">
+                  Full graphical operations parity with <code>rstcli</code> combined with multi-round zero-allocation
+                  optimizations spanning MDS, DataNodes, and all four protocol gateways.
+                </p>
+
+                <ul class="release-list">
+                  <li>
+                    <strong>Web Management Console 100% Parity:</strong> Unified UI covering 5-step NDO Rolling
+                    Upgrades, MGR Active-Standby HA, Coupled MR-LRC Pools, Time-Partitioned Ring Buckets, Snapshots/GFS
+                    Schedules, ILM Auto-Tiering, S3/NFS/SMB Gateway consoles, Subvolume File Manager, 5-Role RBAC, and
+                    RDMA/QUIC network diagnostics.
+                  </li>
+                  <li>
+                    <strong>End-to-End Hot-Path Optimizations (Rounds 10&ndash;15+):</strong> Stack-inlined dentry
+                    keys, batched attribute RPCs, 4&nbsp;KiB-aligned zero-copy <code>O_DIRECT</code> receive paths,
+                    O(1) ParallelRaft conflict tracking, single-syscall log appends, and 64-shard client metadata/layout
+                    caches.
+                  </li>
+                  <li>
+                    <strong>Workspace Safety Hardening:</strong> Eliminated redundant <code>unsafe</code> blocks across
+                    storage and transport layers with strict safety documentation checks enforced in CI.
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- v2.10.0 - v2.10.2 -->
+            <article class="release-entry" id="v2.10.2" data-tags="datapath protocols scale">
+              <aside class="release-aside">
+                <div class="release-version-row">
+                  <a class="release-tag" href="#v2.10.2">v2.10.0&ndash;v2.10.2</a>
+                </div>
+                <time class="release-date" datetime="2026-10-30">October 28&ndash;30, 2026</time>
+                <div class="release-tags">
+                  <span class="mini-tag cyan">RoCEv2 RDMA</span>
+                  <span class="mini-tag accent">MR-LRC</span>
+                  <span class="mini-tag emerald">FUSE_URING</span>
+                </div>
+              </aside>
+
+              <div class="release-card">
+                <h2>Dual-Network Hardware RoCEv2, Coupled MR-LRC, FUSE_URING &amp; Kernel pNFS Flex Files</h2>
+                <p class="release-summary">
+                  Major data-plane and Linux kernel milestone introducing hardware 200GbE RDMA, local reconstruction
+                  erasure coding, Linux 6.12+ shared-memory FUSE rings, and kernel-native pNFS.
+                </p>
+
+                <p class="release-group-title cyan">Network, Erasure Coding &amp; Kernel Fast Paths</p>
+                <ul class="release-list">
+                  <li>
+                    <strong>Dual-Network Plane Separation &amp; Hardware RoCEv2 RDMA:</strong> Separates control/Raft
+                    traffic from 200GbE data-plane replication with dual-HCA subnet selection, Zero-Alloc DMA, and
+                    Multi-QP striping&mdash;cutting 4&nbsp;KiB random write P99 latency by <strong>93.1%</strong> down
+                    to <strong>107.2&nbsp;&micro;s</strong> and outperforming TCP by <strong>+78.1%</strong> on 64&nbsp;KiB
+                    writes.
+                  </li>
+                  <li>
+                    <strong>Coupled MR-LRC (<code>K+M+L</code>) Wide-Stripe Erasure Coding:</strong> Local-group XOR
+                    repair reduces single-node rebuild bandwidth by <strong>50%&ndash;66.7%</strong>, while coupled
+                    Galois-field recovery survives up to <code>M+L</code> simultaneous shard failures.
+                  </li>
+                  <li>
+                    <strong><code>FUSE_URING</code> (Linux 6.12+) &amp; Kernel pNFS Flex Files (<code>nconnect=16</code>):</strong>
+                    Per-core shared-memory FUSE rings eliminate <code>/dev/fuse</code> context switches, while the
+                    Kubernetes CSI Driver gains dual-engine mounting for both userspace FUSE and native Linux kernel
+                    NFSv4.2 pNFS Flex Files.
+                  </li>
+                </ul>
+
+                <p class="release-group-title accent">Resilience &amp; Multi-Tenancy</p>
+                <ul class="release-list">
+                  <li>
+                    <strong>5-Layer Anti-Hang FUSE Architecture:</strong> Fully non-blocking FUSE callbacks, bounded
+                    retry windows, and automated stale-mount recovery eliminate classic Linux D-state client hangs.
+                  </li>
+                  <li>
+                    <strong>4-Tier Hierarchical Quotas/QoS &amp; Async Geo-DR:</strong> Enforces capacity, inode, IOPS,
+                    and bandwidth limits across <code>Tenant &rarr; Volume &rarr; Subvolume &rarr; Client IP</code> with
+                    Auto-Expand, scheduled QoS windows, MGR Active-Standby HA, and incremental <code>SnapDiff</code>
+                    disaster recovery.
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- v2.9.0 -->
+            <article class="release-entry" id="v2.9.0" data-tags="protocols datapath security">
+              <aside class="release-aside">
+                <div class="release-version-row">
+                  <a class="release-tag" href="#v2.9.0">v2.9.0</a>
+                </div>
+                <time class="release-date" datetime="2026-10-21">October 21, 2026</time>
+                <div class="release-tags">
+                  <span class="mini-tag cyan">ParallelRaft</span>
+                  <span class="mini-tag accent">SMB / NFS / S3</span>
+                  <span class="mini-tag emerald">Dedup &amp; ILM</span>
+                </div>
+              </aside>
+
+              <div class="release-card">
+                <h2>Full Enterprise Multi-Protocol Suite, ParallelRaft, Global Dedup &amp; ILM Auto-Tiering</h2>
+                <p class="release-summary">
+                  Completed end-to-end production wire and disk integration across all core storage engines, enterprise
+                  NAS/Object gateways, data-efficiency pipelines, and compliance controls.
+                </p>
+
+                <ul class="release-list">
+                  <li>
+                    <strong>Data Plane &amp; HPC Transports:</strong> Production <code>ParallelRaft</code> with 1&times;
+                    client uplink and automatic background elections, QUIC multi-stream transport, GPUDirect Storage
+                    (<code>cuFile</code>) integration, and Stretch-Quorum Metro Cluster routing.
+                  </li>
+                  <li>
+                    <strong>Storage Efficiency &amp; Predictive Healing:</strong> FastCDC + BLAKE3 Global Deduplication
+                    with space reclamation, persistent Tier-0 Client NVMe Cache, Packfile WAF Shield containers,
+                    automated Flash-to-HDD ILM Tiering, Zero-Touch EC Auto-Heal, and NVMe SMART predictive rebuild.
+                  </li>
+                  <li>
+                    <strong>Enterprise S3, NFSv4.2 &amp; SMB 3.1.1 Gateways:</strong> Cross-protocol SEC 17a-4 WORM
+                    zero-bypass protection, DataNode S3 Select pushdown (CSV/JSON/Apache Parquet), NFSv4.2
+                    <code>RPCSEC_GSS</code> (<code>krb5i</code>/<code>krb5p</code>) &amp; Inter-Server Copy, plus Native
+                    SMB 3.1.1 MS-XCA compression, AD Kerberos + PAC, and Continuous Availability Witness failover.
+                  </li>
+                  <li>
+                    <strong>Governance &amp; AI SDK:</strong> 5-Role Enterprise RBAC, tamper-evident Merkle BLAKE3 Audit
+                    Trail, Fork-Safe PyO3 PyTorch <code>DataLoader</code> bindings, and multi-pod Kubernetes CSI
+                    <code>RWX</code>.
+                  </li>
+                </ul>
+
+                <div class="release-links">
+                  <a href="../blog/parallel-raft-zero-hol-blocking/">Read ParallelRaft deep dive &rarr;</a>
+                  <a href="../blog/unified-s3-posix-single-namespace/">Read Unified S3 + POSIX deep dive &rarr;</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- v2.8.0 -->
+            <article class="release-entry" id="v2.8.0" data-tags="datapath security">
+              <aside class="release-aside">
+                <div class="release-version-row">
+                  <a class="release-tag" href="#v2.8.0">v2.8.0</a>
+                </div>
+                <time class="release-date" datetime="2026-10-10">October 10, 2026</time>
+                <div class="release-tags">
+                  <span class="mini-tag cyan">Raw Allocator v2</span>
+                  <span class="mini-tag emerald">AES-XTS-256</span>
+                </div>
+              </aside>
+
+              <div class="release-card">
+                <h2>Raw Block Device Allocator v2, Pipelined <code>io_uring</code> SQPOLL &amp; Data-at-Rest Encryption</h2>
+                <p class="release-summary">
+                  Redesigned OS-bypass raw NVMe storage allocation for high small-file density and multi-terabyte
+                  enterprise drives alongside hardware-aligned sector encryption.
+                </p>
+
+                <ul class="release-list">
+                  <li>
+                    <strong>Raw Block Device Allocator v2:</strong> Buddy Allocator with O(1) doubling segments
+                    (64&nbsp;KiB&ndash;32&nbsp;MiB) lifting the 2&nbsp;TiB fixed-slot ceiling, boosting small-file
+                    storage density by <strong>&gt;50&times;</strong>, and enabling journal-free crash recovery with
+                    background compaction and thin space reclamation.
+                  </li>
+                  <li>
+                    <strong>Multi-Ring Pipelined <code>io_uring</code> SQPOLL:</strong> Queue depth &gt; 1 in-flight
+                    submission pipeline with low-overhead shared-memory completion polling.
+                  </li>
+                  <li>
+                    <strong>AES-XTS-256 Encryption &amp; DataNode Tenant Isolation:</strong> Direct 4&nbsp;KiB sector
+                    encryption on raw block devices with tamper/bit-rot detection, per-chunk tenant enforcement,
+                    erasure-coding partial-stripe RMW, and stale replica fencing.
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- v0.1 - v1.3.0 -->
+            <article class="release-entry" id="v1.3.0" data-tags="scale datapath protocols security">
+              <aside class="release-aside">
+                <div class="release-version-row">
+                  <a class="release-tag" href="#v1.3.0">v0.1 &ndash; v1.3.0</a>
+                </div>
+                <time class="release-date" datetime="2026-09-22">September 2026</time>
+                <div class="release-tags">
+                  <span class="mini-tag accent">Foundation</span>
+                  <span class="mini-tag cyan">Zero-Trust</span>
+                </div>
+              </aside>
+
+              <div class="release-card">
+                <h2>Core 100% Safe Rust Foundation, 64-Shard In-Memory MDS &amp; Cloud Integrations</h2>
+                <p class="release-summary">
+                  Initial production architecture delivering disaggregated Control Plane and Data Plane services,
+                  unified S3 + POSIX namespace, and zero-trust multi-tenant cloud drivers.
+                </p>
+
+                <ul class="release-list">
+                  <li>
+                    <strong>64-Shard Lock-Free In-Memory MDS &amp; Small-File Inlining:</strong> Sub-500&nbsp;ns
+                    in-process small-file reads (<strong>5.30M reads/s</strong> engine ceiling), CRC32C-framed NVMe
+                    Write-Ahead Log with torn-tail recovery, and 3-node Quorum Raft HA.
+                  </li>
+                  <li>
+                    <strong>Unified S3 + POSIX Single Namespace:</strong> Peer S3, POSIX FUSE, pNFS, and PyO3 frontends
+                    operating over one Inode Table and one 64&nbsp;MiB Chunk Pool with inline LZ4/Zstd compression and
+                    CRUSH Straw2 rack-aware placement.
+                  </li>
+                  <li>
+                    <strong>Zero-Trust Cloud Drivers:</strong> IP-anchored HMAC-SHA256 Opaque Mount Tickets, Virtual
+                    Inode Jailing, TLS 1.3/mTLS, Kubernetes CSI <code>RWX</code>, and OpenStack Manila Direct Connect
+                    bypassing hypervisor <code>virtiofsd</code> proxies.
+                  </li>
+                </ul>
+
+                <div class="release-links">
+                  <a href="../blog/small-file-inlining-5m-ops/">Read Small-File Inlining deep dive &rarr;</a>
+                  <a href="../blog/zero-trust-direct-connect-manila/">Read OpenStack Manila Zero-Trust deep dive &rarr;</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <div>
+            <strong style="color: var(--text-primary)">RustStorFS</strong> &mdash; The File System That Never Rusts.<br />
+            Copyright &copy; 2026 HoanNV (RustStorFS). All Rights Reserved.
+          </div>
+          <div class="footer-links">
+            <a href="../">Home</a>
+            <a href="../blog/">Blog</a>
+            <a href="./">Changelog</a>
+            <a href="https://github.com/ruststorfs/ruststorfs" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="mailto:contact@ruststorfs.com">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const buttons = Array.from(document.querySelectorAll(".filter-chip"));
+        const entries = Array.from(document.querySelectorAll(".release-entry"));
+        if (!buttons.length || !entries.length) return;
+
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const filter = btn.dataset.filter || "all";
+            buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+            entries.forEach((entry) => {
+              const tags = (entry.dataset.tags || "").split(/\s+/);
+              entry.hidden = filter !== "all" && !tags.includes(filter);
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
