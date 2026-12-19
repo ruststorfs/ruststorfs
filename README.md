@@ -14,7 +14,7 @@
 
 <a href="https://ruststorfs.com"><img src="https://img.shields.io/badge/website-ruststorfs.com-f97316" height="20" alt="Website"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-e05d44" height="20" alt="License"></a>
-<a href="ROADMAP.md"><img src="https://img.shields.io/badge/release-v1.3.0%20Docs%20%26%20Benchmarks-007ec6" height="20" alt="Status"></a>
+<a href="ROADMAP.md"><img src="https://img.shields.io/badge/release-v2.13.0%20Docs%20%26%20Benchmarks-007ec6" height="20" alt="Status"></a>
 <a href="docs/architecture/01-system-overview.md"><img src="https://img.shields.io/badge/language-100%25%20Safe%20Rust-e4572e?logo=rust&logoColor=white" height="20" alt="Language"></a>
 
 <a href="docs/architecture/07-target-specifications-and-kpis.md"><img src="https://img.shields.io/badge/platform-Linux%20x86__64%20(Kernel%206.1%2B)-007ec6?logo=linux&logoColor=white" height="20" alt="Platform"></a>
@@ -26,7 +26,7 @@
 
 ---
 
-> **Proprietary Notice:** This repository publishes the official **Architecture Documentation**, **Benchmark Reports**, and **Engineering Roadmap** for **`ruststorfs`** (`v1.3.0`). The core distributed file system source code is proprietary (**All Rights Reserved**) and is not released under an open-source license. Companion integrations (`manila-driver`, `deploy`, `bench`) are open-sourced under `Apache-2.0` under [`github.com/ruststorfs`](https://github.com/ruststorfs). See [`LICENSE`](LICENSE) for full legal terms.
+> **Proprietary Notice:** This repository publishes the official **Architecture Documentation**, **Benchmark Reports**, and **Engineering Roadmap** for **`ruststorfs`** (`v2.13.0`). The core distributed file system source code is proprietary (**All Rights Reserved**) and is not released under an open-source license. Companion integrations (`manila-driver`, `deploy`, `bench`) are open-sourced under `Apache-2.0` under [`github.com/ruststorfs`](https://github.com/ruststorfs). See [`LICENSE`](LICENSE) for full legal terms.
 
 ---
 

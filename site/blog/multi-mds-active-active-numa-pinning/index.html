@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Multi-MDS Active-Active &amp; NUMA Optimization: 1.41M Metadata Ops/s Over Real TCP — RustStorFS Engineering</title>
+    <meta
+      name="description"
+      content="How RustStorFS v2.13.0 scales networked metadata 3.39x to 1.41M ops/s and 337k Raft-Quorum creates/s across 3 bare-metal nodes with Subvolume-Sharded Multi-Raft and NUMA locality."
+    />
+    <link rel="canonical" href="https://ruststorfs.com/blog/multi-mds-active-active-numa-pinning/" />
+    <meta property="og:site_name" content="RustStorFS" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://ruststorfs.com/blog/multi-mds-active-active-numa-pinning/" />
+    <meta property="og:title" content="Multi-MDS Active-Active &amp; NUMA Optimization: 1.41M Metadata Ops/s Over Real TCP" />
+    <meta
+      property="og:description"
+      content="Subvolume-Sharded Multi-Raft, single-socket NUMA locality (+94%), and bare-metal 3-node Raft Quorum benchmarks: 1.41M stat/s (3.39x), 337k creates/s (2.48x), and -99.8% auto WAL compaction."
+    />
+    <meta property="og:image" content="https://ruststorfs.com/blog/multi-mds-active-active-numa-pinning/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ruststorfs.com/blog/multi-mds-active-active-numa-pinning/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Multi-MDS Active-Active & NUMA Optimization: 1.41M Ops/s & 337k Raft-Quorum Creates/s Over Real TCP",
+        "datePublished": "2026-12-19",
+        "dateModified": "2026-12-19",
+        "author": { "@type": "Person", "name": "HoanNV" },
+        "publisher": { "@type": "Organization", "name": "RustStorFS", "url": "https://ruststorfs.com/" },
+        "mainEntityOfPage": "https://ruststorfs.com/blog/multi-mds-active-active-numa-pinning/",
+        "image": "https://ruststorfs.com/blog/multi-mds-active-active-numa-pinning/og-image.png"
+      }
+    </script>
+    <link rel="icon" type="image/png" sizes="64x64" href="../../favicon-64.png?v=1" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png?v=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../blog.css" />
+    <script type="module" src="../../app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-logo" href="../../" aria-label="RustStorFS home">
+          <img class="logo-mark" src="../../favicon-64.png?v=1" alt="" width="32" height="32" />
+          <span>ruststorfs</span>
+          <span class="version-pill">v2.13.0</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="../../#architecture">Architecture</a></li>
+            <li><a href="../../#benchmarks">Benchmarks</a></li>
+            <li><a href="../../#cli">CLI</a></li>
+            <li><a href="../../#ecosystem">K8s &amp; OpenStack</a></li>
+            <li><a href="../../#faq">FAQ</a></li>
+            <li><a href="../" aria-current="page">Blog</a></li>
+            <li>
+              <a class="nav-cta" href="https://github.com/ruststorfs/ruststorfs" target="_blank" rel="noopener noreferrer">
+                GitHub Docs &rarr;
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <article>
+        <header class="blog-hero">
+          <div class="container">
+            <div class="article-shell">
+              <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="../../">RustStorFS</a><span aria-hidden="true">/</span>
+                <a href="../">Engineering Blog</a><span aria-hidden="true">/</span>
+                <span>Multi-MDS Active-Active</span>
+              </nav>
+              <h1 class="article-title">
+                Scaling Metadata Over Real TCP: 1.41M Ops/s &amp; 337k Raft-Quorum Creates/s with Multi-MDS Active-Active
+              </h1>
+              <p class="article-subtitle">
+                How RustStorFS v2.13.0 eliminates single-leader metadata ceilings across 3 bare-metal nodes using
+                Subvolume-Sharded Multi-Raft, stateless O(1) rank routing, single-socket NUMA locality (+94%), and
+                autonomous per-rank compaction.
+              </p>
+              <div class="article-meta">
+                <span>By <strong>HoanNV</strong> (RustStorFS)</span><span>&middot;</span>
+                <time datetime="2026-12-19">December 19, 2026</time><span>&middot;</span>
+                <span>5 min read</span><span>&middot;</span>
+                <span>Release <strong>v2.13.0</strong></span>
+              </div>
+              <div class="article-stat-strip">
+                <div class="stat-pill"><div class="val cyan">1.41M/s</div><div class="lbl">3-Rank TCP Stat (3.39&times;)</div></div>
+                <div class="stat-pill"><div class="val accent">337k/s</div><div class="lbl">3-Node Raft Quorum Creates</div></div>
+                <div class="stat-pill"><div class="val emerald">+94%</div><div class="lbl">Single-Socket NUMA Gain</div></div>
+                <div class="stat-pill"><div class="val cyan">-99.8%</div><div class="lbl">Auto WAL Compact (208 KB)</div></div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="article-body">
+          <div class="container">
+            <div class="prose">
+              <h2>1. Breaking the Single-Leader TCP &amp; Raft Quorum Ceiling</h2>
+              <p>
+                While our 64-shard in-memory MDS engine reaches <strong>5.30M reads/s</strong> in-process
+                (<a href="../small-file-inlining-5m-ops/"><code>--mode memory</code></a>), real networked clusters
+                running over TCP sockets with authenticated RPC framing and <strong>full 3-node Raft Quorum
+                <code>fsync</code></strong> (<code>--mode network</code>) hit a different bottleneck: a single active
+                Raft Leader saturates around <strong>407k <code>stat/s</code></strong> and
+                <strong>122k&ndash;135k <code>create/s</code></strong> while follower nodes sit idle on metadata reads.
+              </p>
+
+              <div class="callout cyan">
+                <p class="callout-title">Engine Ceiling vs. Real Networked Cluster</p>
+                <p>
+                  <strong>In-Process Engine (<code>--mode memory</code>):</strong> 5.30M reads/s at &lt;500&nbsp;ns
+                  (RAM/CPU ceiling).<br />
+                  <strong>Bare-Metal 3-Node TCP + 3-Node Raft Quorum (<code>--mode network</code>):</strong> Multi-MDS
+                  Active-Active scales 1-Rank <code>407k stat/s</code> to <strong>1.41M stat/s (3.39&times;)</strong>
+                  and <code>135k create/s</code> to <strong>337k create/s (2.48&times;)</strong> with 58%&ndash;59%
+                  lower write latency.
+                </p>
+              </div>
+
+              <h2>2. Core Architectural &amp; Systems Optimizations</h2>
+              <div class="tier-stack">
+                <div class="tier-box highlight">
+                  <div class="tier-head">
+                    <span class="tier-label">Subvolume-Sharded Multi-Raft &amp; O(1) Routing</span>
+                    <span class="tier-window">Rotated Leaders &middot; Zero Lookup Table</span>
+                  </div>
+                  <p>
+                    Splits the namespace across independent Active-Active Raft groups (<strong>Rank 0</strong> Control
+                    Plane + <strong>Ranks 1..N</strong> metadata shards) with leaders spread evenly across nodes.
+                    Shard ownership is encoded directly in object identifiers for zero-hop client dispatch and
+                    transparent redirects, while cross-rank <code>rename</code>/<code>link</code> return clean POSIX
+                    <code>EXDEV</code> without two-phase commit stalls.
+                  </p>
+                </div>
+                <div class="tier-box">
+                  <div class="tier-head">
+                    <span class="tier-label">Single-Socket NUMA Locality on Dual-Socket Servers</span>
+                    <span class="tier-window">+84% to +94% Stat &middot; +17% Raft Writes</span>
+                  </div>
+                  <p>
+                    Confining <code>ruststorfs-mds</code> to a single NUMA node eliminates Intel UPI cross-socket
+                    cache-line bouncing across the 64-shard metadata maps&mdash;nearly doubling per-node
+                    <code>mdtest_stat</code> throughput from <strong>250k&ndash;254k</strong> to
+                    <strong>460k&ndash;493k ops/s</strong> and lifting 288-client Raft Quorum writes from
+                    <strong>287k</strong> to <strong>337k creates/s</strong>.
+                  </p>
+                </div>
+                <div class="tier-box highlight">
+                  <div class="tier-head">
+                    <span class="tier-label">Autonomous Per-Rank Compaction, GC &amp; Fast Failover</span>
+                    <span class="tier-window">109 MB &rarr; 208 KB (-99.8%) &middot; 1-RTT Catch-Up</span>
+                  </div>
+                  <p>
+                    Every secondary rank runs independent WAL/Raft auto-compaction, orphan reaping, bulk-prune, and
+                    parallel cluster-wide GC. Recovering followers jump directly to snapshot catch-up in a single
+                    round-trip, leader rebalancing across all ranks executes in one command, and Snapshots, CoW Clones,
+                    Quotas, and SEC 17a-4 WORM enforce identically on every shard.
+                  </p>
+                </div>
+              </div>
+
+              <h2>3. Verified 3-Node Bare-Metal Results (Real TCP + 3-Node Raft Quorum)</h2>
+              <p>
+                Measured across 3 dual-socket Intel Xeon Gold 6542Y servers (10GbE) using synchronized
+                <code>ruststorfs-mdtest --mode network</code> with zero errors and full 3-node Raft Quorum
+                <code>fsync</code> on every mutation:
+              </p>
+              <div tabindex="0" role="region" aria-label="3-node bare-metal Multi-MDS benchmark results" class="table-wrapper">
+                <table
+                  class="data-table"
+                  style="--label-2: '1-Rank Baseline'; --label-3: '3-Rank Active-Active'; --label-4: 'Speedup & Avg Lat'"
+                >
+                  <thead>
+                    <tr>
+                      <th scope="col">Workload (Real TCP)</th>
+                      <th scope="col">1-Rank Baseline</th>
+                      <th scope="col">3-Rank + NUMA (Strict / Sum)</th>
+                      <th scope="col">Speedup &amp; Latency</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row"><code>mdtest_stat</code> (144c &middot; 3 Hosts)</th>
+                      <td>407,049 ops/s</td>
+                      <td><strong>1,380,347 / 1,414,146 ops/s</strong></td>
+                      <td><strong>3.39&times;</strong> &middot; 101.9 &micro;s</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><code>mdtest_read</code> (144c &middot; 3 Hosts)</th>
+                      <td>458,627 ops/s</td>
+                      <td><strong>1,385,764 / 1,399,588 ops/s</strong></td>
+                      <td><strong>3.02&times;</strong> &middot; 102.9 &micro;s</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><code>mdtest_create</code> (288c Mesh &middot; Raft Quorum)</th>
+                      <td>135,611 ops/s</td>
+                      <td><strong>336,965 / 339,065 ops/s</strong></td>
+                      <td><strong>2.48&times;</strong> &middot; 849 &micro;s (-59%)</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><code>mdtest_unlink</code> (288c Mesh &middot; Raft Quorum)</th>
+                      <td>160,261 ops/s</td>
+                      <td><strong>376,900 / 406,279 ops/s</strong></td>
+                      <td><strong>2.35&times;&ndash;2.54&times;</strong> &middot; 711 &micro;s (-58%)</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Auto WAL Compaction (Live Rolling Deploy)</th>
+                      <td>109 MB / shard</td>
+                      <td><strong>208 KB / shard</strong> (3/3 Ranks GC)</td>
+                      <td><strong>-99.8%</strong> Log Footprint</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="callout emerald">
+                <p class="callout-title">Bare-Metal Chaos Verification &mdash; 100% Pass, Zero Data Loss</p>
+                <p>
+                  Validated on live 3-node clusters across physical Rank 0 leader crashes (Ranks 1 &amp; 2 uninterrupted,
+                  instant snapshot rejoin), continuous leader thrashing under concurrent load (<strong>40/40 SHA-256</strong>
+                  verified), cross-rank Snapshots/CoW Clones/SnapDiff, POSIX open-unlink preservation, WORM &amp; quota
+                  enforcement, and durable long symlinks across compaction and failover.
+                </p>
+              </div>
+
+              <div class="cta-box article-cta">
+                <div class="cta-copy">
+                  <h2>Benchmark Multi-MDS Active-Active on your cluster.</h2>
+                  <p>Review the MDS architecture specification or request a scoped POC build for your bare-metal fleet.</p>
+                </div>
+                <div class="hero-actions" style="margin: 0">
+                  <a class="btn btn-primary" href="mailto:contact@ruststorfs.com?subject=RustStorFS%20Multi-MDS%20POC">
+                    Contact: contact@ruststorfs.com
+                  </a>
+                  <a class="btn btn-secondary" href="../">All Blog Posts</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <div>
+            <strong style="color: var(--text-primary)">RustStorFS</strong> &mdash; The File System That Never Rusts.<br />
+            Copyright &copy; 2026 HoanNV (RustStorFS). All Rights Reserved.
+          </div>
+          <div class="footer-links">
+            <a href="../../">Home</a>
+            <a href="../">Blog</a>
+            <a href="https://github.com/ruststorfs/ruststorfs" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

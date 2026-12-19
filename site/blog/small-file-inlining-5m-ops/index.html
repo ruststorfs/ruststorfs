@@ -49,7 +49,7 @@
         <a class="site-logo" href="../../" aria-label="RustStorFS home">
           <img class="logo-mark" src="../../favicon-64.png?v=1" alt="" width="32" height="32" />
           <span>ruststorfs</span>
-          <span class="version-pill">v1.3.0</span>
+          <span class="version-pill">v2.13.0</span>
         </a>
         <nav class="site-nav" aria-label="Primary">
           <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
@@ -155,9 +155,16 @@
                 </div>
               </div>
 
-              <h2>4. Verified 1-Million-File `mdtest` &amp; PyTorch Results</h2>
+              <h2>4. Verified 1-Million-File <code>mdtest</code> &amp; PyTorch Results</h2>
+              <p>
+                The 1-million-file <code>mdtest</code> table below measures the in-process MDS engine ceiling
+                (<code>ruststorfs-mdtest --mode memory</code>) to isolate the 64-shard RAM/WAL architecture without
+                loopback or NIC overhead. For end-to-end <strong>real TCP + 3-node Raft Quorum <code>fsync</code></strong>
+                metadata scaling across 3 bare-metal servers (<strong>1.41M stat/s</strong>, <strong>337k creates/s</strong>),
+                see our <a href="../multi-mds-active-active-numa-pinning/">Multi-MDS Active-Active &amp; NUMA Pinning benchmark report</a>.
+              </p>
               <div tabindex="0" role="region" aria-label="1M file mdtest results" class="table-wrapper">
-                <table class="data-table">
+                <table class="data-table" style="--label-2: 'Scale'; --label-3: 'Measured Result'; --label-4: 'Target KPI'">
                   <thead>
                     <tr><th scope="col">Benchmark Operation</th><th scope="col">Scale</th><th scope="col">Measured Result</th><th scope="col">Target KPI</th></tr>
                   </thead>

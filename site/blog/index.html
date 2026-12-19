@@ -7,7 +7,7 @@
     <title>Engineering Blog — RustStorFS</title>
     <meta
       name="description"
-      content="Systems engineering deep dives from the RustStorFS team: 64-shard in-memory metadata, Small-File Inlining, ParallelRaft consensus, Unified S3 + POSIX, and Zero-Trust OpenStack Manila."
+      content="Systems engineering deep dives from the RustStorFS team: Multi-MDS Active-Active &amp; NUMA Pinning, 64-shard in-memory metadata, Small-File Inlining, ParallelRaft consensus, Unified S3 + POSIX, and Zero-Trust OpenStack Manila."
     />
     <link rel="canonical" href="https://ruststorfs.com/blog/" />
     <meta property="og:site_name" content="RustStorFS" />
@@ -41,7 +41,7 @@
         <a class="site-logo" href="../" aria-label="RustStorFS home">
           <img class="logo-mark" src="../favicon-64.png?v=1" alt="" width="32" height="32" />
           <span>ruststorfs</span>
-          <span class="version-pill">v1.3.0</span>
+          <span class="version-pill">v2.13.0</span>
         </a>
 
         <nav class="site-nav" aria-label="Primary">
@@ -92,6 +92,26 @@
       <section class="article-body">
         <div class="container">
           <div class="post-grid">
+            <article class="post-card">
+              <div class="article-meta">
+                <span class="card-tag">Multi-MDS &middot; Bare-Metal</span>
+                <span>Published Dec 19, 2026</span>
+                <span>&middot; 5 min read</span>
+              </div>
+              <h2>
+                <a href="multi-mds-active-active-numa-pinning/">
+                  Scaling Metadata Over Real TCP: 1.41M Ops/s &amp; 337k Raft-Quorum Creates/s with Multi-MDS Active-Active
+                </a>
+              </h2>
+              <p>
+                How Subvolume-Sharded Multi-Raft, single-socket NUMA locality (+94%), and autonomous per-rank WAL
+                compaction (-99.8%) scale real TCP + 3-node Raft Quorum metadata 3.39&times; on bare-metal servers.
+              </p>
+              <a class="card-link" href="multi-mds-active-active-numa-pinning/">
+                Read the full technical deep dive &rarr;
+              </a>
+            </article>
+
             <article class="post-card">
               <div class="article-meta">
                 <span class="card-tag cyan">MDS Internals &middot; AI Storage</span>
